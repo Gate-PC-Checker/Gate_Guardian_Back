@@ -153,7 +153,10 @@ class GateGuardTokenObtainPairSerializer(TokenObtainPairSerializer):
         data["first_name"] = self.user.first_name
         data["last_name"] = self.user.last_name
         data["email"] = self.user.email
-        data["profile_image"] = serialize_image_value(self.user.profile_image)
+        data["profile_image"] = serialize_image_value(
+            self.user.profile_image,
+            request=self.context.get("request"),
+        )
         data["dpt_id"] = str(self.user.dpt_id) if self.user.dpt_id else None
         data["dpt_name"] = self.user.dpt.name if self.user.dpt else None
         data["dpt_code"] = self.user.dpt.code if self.user.dpt else None

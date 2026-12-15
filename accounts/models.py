@@ -72,3 +72,15 @@ class User(AbstractUser):
     @property
     def is_guard(self):
         return self.role == self.Role.GUARD
+
+
+class StoredMediaFile(models.Model):
+    """Persistent DB-backed media storage fallback when Cloudinary is unavailable."""
+    name = models.CharField(max_length=500, unique=True, db_index=True)
+    content = models.BinaryField()
+    content_type = models.CharField(max_length=150, default="application/octet-stream")
+    size = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.name} ({self.size} bytes)"
