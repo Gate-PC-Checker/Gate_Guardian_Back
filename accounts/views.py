@@ -449,7 +449,7 @@ class ForgotPasswordResetView(generics.GenericAPIView):
             )
 
         # Send password reset email
-        send_password_setup_email(user, is_reset=True)
+        sent, setup_url, error = send_password_setup_email(user, is_reset=True)
 
         # Mask email for privacy (e.g. j***e@example.com)
         parts = user.email.split("@")
@@ -459,6 +459,15 @@ class ForgotPasswordResetView(generics.GenericAPIView):
             masked_email = f"{masked_uname}@{domain}"
         else:
             masked_email = user.email
+
+        if not sent:
+            return Response({
+                "detail": f"Password reset link generated for {masked_email}, but email delivery failed. Please contact your administrator or use the reset link directly.",
+                "email_sent": False,
+                "email_error": error,
+                "setup_url": setup_url,
+                "username": user.username,
+            })
 
         return Response({
             "detail": f"A password reset link has been sent to your email ({masked_email}). Please open your email, reset your password, and then return to log in.",
